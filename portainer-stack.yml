@@ -11,6 +11,12 @@
 #   - MAIL_USERNAME/MAIL_PASSWORD: conta SMTP (a mesma do DHO) do "Fale com seu administrador" da
 #     extensão. MAIL_TEST_TO (opcional) envia um e-mail de teste no startup — deixe vazio depois.
 
+x-vault-env: &vault-env
+  # Vault (docs/VAULT.md): so com VAULT_ROLE_ID na stack; vazio = variaveis do Portainer.
+  VAULT_ROLE_ID: "${VAULT_ROLE_ID:-}"
+  VAULT_SECRET_ID: "${VAULT_SECRET_ID:-}"
+  VAULT_ADDR: "${VAULT_ADDR:-http://vault.interno:8200}"
+
 x-app-db-env: &app-db-env
   APP_DB_HOST: app-db
   APP_DB_PORT: "3306"
@@ -57,6 +63,8 @@ services:
     # mesmo com "Re-pull image" ligado no Portainer.
     pull_policy: build
     container_name: matrix-api
+    extra_hosts:
+      - "vault.interno:host-gateway"
     ports:
       - "8091:8091"
     environment:
@@ -67,7 +75,8 @@ services:
       DB_NAME: "${DB_NAME}"
       DB_USER: "${DB_USER}"
       DB_PASSWORD: "${DB_PASSWORD}"
-      <<: [*app-db-env, *mail-env]
+      <<: [*app-db-env, *mail-env, *vault-env]
+      SPRING_PROFILES_ACTIVE: "${VAULT_ROLE_ID:+vault}"
       ADMIN_EMAILS: "${ADMIN_EMAILS:-}"
       # URL pública deste serviço (sem barra final), escrita no /download/updates.xml. Defina em staging/produção.
       APP_EXTENSAO_BASE_URL: "${EXTENSAO_BASE_URL:-}"
@@ -92,6 +101,8 @@ services:
     # mesmo com "Re-pull image" ligado no Portainer.
     pull_policy: build
     container_name: native-api
+    extra_hosts:
+      - "vault.interno:host-gateway"
     ports:
       - "8092:8092"
     environment:
@@ -106,7 +117,8 @@ services:
       MASSIVA_GATEWAY_URL: "${MASSIVA_GATEWAY_URL:-}"
       MASSIVA_GATEWAY_USER: "${MASSIVA_GATEWAY_USER:-}"
       MASSIVA_GATEWAY_PASSWORD: "${MASSIVA_GATEWAY_PASSWORD:-}"
-      <<: [*app-db-env, *mail-env]
+      <<: [*app-db-env, *mail-env, *vault-env]
+      SPRING_PROFILES_ACTIVE: "${VAULT_ROLE_ID:+vault}"
       ADMIN_EMAILS: "${ADMIN_EMAILS:-}"
       # URL pública deste serviço (sem barra final), escrita no /download/updates.xml. Defina em staging/produção.
       APP_EXTENSAO_BASE_URL: "${EXTENSAO_BASE_URL:-}"
@@ -134,13 +146,15 @@ services:
     image: analise-ligacoes:local
     pull_policy: build
     container_name: analise-ligacoes
+    extra_hosts:
+      - "vault.interno:host-gateway"
     environment:
       DB_HOST: "${DB_HOST}"
       DB_PORT: "${DB_PORT:-3306}"
       DB_NAME: "${DB_NAME}"
       DB_USER: "${DB_USER}"
       DB_PASSWORD: "${DB_PASSWORD}"
-      <<: *app-db-env
+      <<: [*app-db-env, *vault-env]
       ANALISE_TOKEN: "${ANALISE_TOKEN:-}"
       # 1 worker: cada Whisper "medium" ocupa ~2,5–3 GB aqui; com 2 o container batia no limite de memória e o
       # sistema matava o worker (30/09). Com 1 worker o dia leva ~6 h (roda de madrugada).

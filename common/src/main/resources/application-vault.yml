@@ -1,0 +1,34 @@
+# Perfil "vault": segredos do HashiCorp Vault (secret/dashboards/staging) em vez das variaveis do Portainer. Ver docs/VAULT.md.
+# So liga quando VAULT_ROLE_ID esta na stack. As chaves do Vault entram com o prefixo "cofre.": sem ele, a variavel
+# vazia que o compose passa venceria o valor do Vault. Vault fora, selado ou IDs errados: o servico NAO sobe (fail-fast).
+spring:
+  config:
+    import: vault://secret/dashboards/staging?prefix=cofre.
+  cloud:
+    vault:
+      enabled: true
+      uri: ${VAULT_ADDR}
+      authentication: APPROLE
+      app-role:
+        role-id: ${VAULT_ROLE_ID}
+        secret-id: ${VAULT_SECRET_ID}
+      fail-fast: true
+      connection-timeout: 5000
+      read-timeout: 15000
+  datasource:
+    url: jdbc:mariadb://${cofre.DB_HOST:${DB_HOST:}}:${cofre.DB_PORT:${DB_PORT:3306}}/${cofre.DB_NAME:${DB_NAME:}}
+    username: ${cofre.DB_USER:${DB_USER:}}
+    password: ${cofre.DB_PASSWORD:${DB_PASSWORD:}}
+  mail:
+    username: ${cofre.MAIL_USERNAME:${MAIL_USERNAME:}}
+    password: ${cofre.MAIL_PASSWORD:${MAIL_PASSWORD:}}
+app:
+  db-schema: ${cofre.DB_NAME:${DB_NAME:}}
+  massiva:
+    gateway-url: ${cofre.MASSIVA_GATEWAY_URL:${MASSIVA_GATEWAY_URL:}}
+    user: ${cofre.MASSIVA_GATEWAY_USER:${MASSIVA_GATEWAY_USER:}}
+    password: ${cofre.MASSIVA_GATEWAY_PASSWORD:${MASSIVA_GATEWAY_PASSWORD:}}
+management:
+  health:
+    vault:
+      enabled: false

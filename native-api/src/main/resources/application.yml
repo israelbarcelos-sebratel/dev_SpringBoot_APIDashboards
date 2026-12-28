@@ -2,6 +2,9 @@ server:
   port: ${SERVER_PORT:8082}
 
 spring:
+  cloud:
+    vault:
+      enabled: false   # só o perfil "vault" liga (application-vault.yml, no common)
   datasource:
     url: jdbc:mariadb://${DB_HOST:10.0.11.171}:${DB_PORT:3306}/${DB_NAME:API_WebDeveloper}
     username: ${DB_USER:DevSebratel}
