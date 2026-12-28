@@ -79,6 +79,14 @@
 
   <dependencyManagement>
     <dependencies>
+      <!-- Linha do Spring Cloud compativel com o Spring Boot 3.3.x (cliente do Vault). -->
+      <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-dependencies</artifactId>
+        <version>2023.0.5</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
       <dependency>
         <groupId>com.sebratel.dashboards</groupId>
         <artifactId>common</artifactId>
