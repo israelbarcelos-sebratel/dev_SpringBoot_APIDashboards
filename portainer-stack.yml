@@ -107,6 +107,8 @@ services:
       - "8092:8092"
     environment:
       SERVER_PORT: "8092"
+      # Ocioso, o Java faz coleta periodica e devolve a memoria ao servidor (staging sem folga de RAM).
+      JAVA_TOOL_OPTIONS: "-XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20"
       BFF_ORIGIN: "${NATIVE_BFF_ORIGIN:-http://localhost:4002}"
       DB_HOST: "${DB_HOST}"
       DB_PORT: "${DB_PORT:-3306}"
